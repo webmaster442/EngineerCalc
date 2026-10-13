@@ -18,7 +18,7 @@ internal sealed class ExitCommand : Command
         _api = api;
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         _api.Exit(0);
         return ExitCodes.Success;

@@ -25,7 +25,7 @@ internal sealed class LogsCommand : Command
         _loggerProvider = loggerProvider;
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         var entries =_loggerProvider.GetLogEntries();
         foreach (var entry in entries)

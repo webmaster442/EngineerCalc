@@ -104,7 +104,7 @@ internal sealed class PlotCommand : FileSystemCommand<PlotCommand.Settings>
         return points;
     }
 
-    protected override Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
+    public override Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         try
         {

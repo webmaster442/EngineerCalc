@@ -43,7 +43,7 @@ internal sealed class ScriptCommand : FileSystemCommand<ScriptCommand.Arguments>
         _scriptFileRunner = scriptFileRunner;
     }
 
-    protected override async Task<int> ExecuteAsync(CommandContext context,
+    public override async Task<int> ExecuteAsync(CommandContext context,
                                                     Arguments settings,
                                                     CancellationToken cancellationToken)
     {

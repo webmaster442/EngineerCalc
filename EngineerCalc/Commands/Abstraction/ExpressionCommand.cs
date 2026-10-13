@@ -24,7 +24,7 @@ internal abstract class ExpressionCommand<TSettings> : Command<TSettings>
         _state = state;
     }
 
-    protected override int Execute(CommandContext context, TSettings settings, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, TSettings settings, CancellationToken cancellationToken)
     {
         try
         {

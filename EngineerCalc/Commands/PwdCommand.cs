@@ -17,7 +17,7 @@ internal sealed class PwdCommand : Command
         _state = state;
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         AnsiConsole.WriteLine(_state.CurrentDirectory);
         return ExitCodes.Success;

@@ -16,7 +16,7 @@ internal sealed class PostFixCommand : Command
         _state = state;
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         _state.ParseMode = ParseMode.Postfix;
         return ExitCodes.Success;

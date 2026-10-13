@@ -8,9 +8,9 @@ using Spectre.Console.Cli;
 
 namespace EngineerCalc.Commands;
 
-internal class VersionCommand : Command
+internal sealed class VersionCommand : Command
 {
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         var assemblyVersion = typeof(VersionCommand).Assembly.GetName().Version;
         if (assemblyVersion == null)

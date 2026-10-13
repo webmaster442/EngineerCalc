@@ -66,7 +66,7 @@ internal sealed class ExportVariablesCommand : FileSystemCommand<ExportVariables
         };
     }
 
-    protected override async Task<int> ExecuteAsync(CommandContext context,
+    public override async Task<int> ExecuteAsync(CommandContext context,
                                               Arguments settings,
                                               CancellationToken cancellationToken)
     {

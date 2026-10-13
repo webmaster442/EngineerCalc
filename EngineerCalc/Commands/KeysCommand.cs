@@ -8,9 +8,9 @@ using Spectre.Console.Cli;
 
 namespace EngineerCalc.Commands;
 
-internal class KeysCommand : Command
+internal sealed class KeysCommand : Command
 {
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         var table = new Table();
         table.AddColumns("Key", "Description");

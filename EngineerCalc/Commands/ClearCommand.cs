@@ -18,7 +18,7 @@ internal sealed class ClearCommand : Command
         _api = api;
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         _api.Clear();
         return ExitCodes.Success;

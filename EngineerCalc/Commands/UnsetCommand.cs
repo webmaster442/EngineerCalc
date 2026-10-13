@@ -44,7 +44,7 @@ internal sealed class UnsetCommand : Command<UnsetCommand.Settings>
         _api = api;
     }
 
-    protected override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         if (settings.All)
         {

@@ -101,7 +101,7 @@ internal sealed class HashCommand : FileSystemCommand<HashCommand.Arguments>
 
     }
 
-    protected override async Task<int> ExecuteAsync(CommandContext context, Arguments settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(CommandContext context, Arguments settings, CancellationToken cancellationToken)
     {
         var filePath = GetFullPath(settings.File);
         if (!_fileSystem.FileExists(filePath))

@@ -221,7 +221,7 @@ internal sealed class CurrencyCommand : AsyncCommand<CurrencyCommand.Settings>
         AnsiConsole.Write(table);
     }
 
-    protected override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
+    public override async Task<int> ExecuteAsync(CommandContext context, Settings settings, CancellationToken cancellationToken)
     {
         if (settings.ListTable)
         {

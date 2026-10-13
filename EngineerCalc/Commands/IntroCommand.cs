@@ -22,7 +22,7 @@ internal sealed class IntroCommand : Command
         AnsiConsole.MarkupLine(@string);
     }
 
-    protected override int Execute(CommandContext context, CancellationToken cancellationToken)
+    public override int Execute(CommandContext context, CancellationToken cancellationToken)
     {
         AnsiConsole.Clear();
         var banner = FigletTextFactory.AnsiShadow("EngineerCalc");
