@@ -1,0 +1,13 @@
+﻿using DynamicEvaluator.Commands.Implementations;
+
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DynamicEvaluator.Commands;
+
+public static class Extensions
+{
+    public static void RegisterCommands(this IServiceCollection services)
+    {
+        services.AddKeyedSingleton<ClearCommand>(".clear");
+    }
+}

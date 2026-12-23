@@ -1,16 +1,9 @@
-﻿//-----------------------------------------------------------------------------
-// (c) 2024-2026 Ruzsinszki Gábor
-// This code is licensed under MIT license (see LICENSE for details)
-//-----------------------------------------------------------------------------
-
-using System.Net;
+﻿using System.Net;
 using System.Net.Sockets;
 
 using DynamicEvaluator.TypeSystem;
 
-using Microsoft.Extensions.Logging;
-
-namespace EngineerCalc.Infrastructure;
+namespace EngineerCalc;
 
 public sealed class NtpBasedTimeProvider : ITimePointProvider
 {
@@ -49,7 +42,7 @@ public sealed class NtpBasedTimeProvider : ITimePointProvider
     public async ValueTask Update(string ntpServer = "pool.ntp.org", int ntpPort = 123)
     {
         var ntpTime = await TryFetchNtpTime(ntpServer, ntpPort, 1000);
-        
+
         if (ntpTime.HasValue)
         {
             lock (_lock)

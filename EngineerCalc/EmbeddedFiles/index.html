@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <link rel="stylesheet" href="pico.violet.min.css" type="text/css">
+    <link rel="stylesheet" href="style.css" type="text/css">
+    <script src="script.js" type="text/javascript"></script>
+    <title>Hello world!</title>
+</head>
+<body>
+    <main class="container-fluid">
+        <div id="outputContainer">
+        </div>
+        <div id="inputContainer">
+            <textarea rows="3" id="inputBox"></textarea>
+            <button id="submitButton" class="submitButton">Submit</button>
+        </div>
+    </main>
+    <script type="text/javascript">
+        const frontend = new Frontend("outputContainer", "inputBox", "submitButton");
+        frontend.initialize();
+    </script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+"use strict";
+class Frontend {
+    _outputContainer;
+    _inputField;
+    _submitButton;
+    constructor(outputName, inputName, submitButtonName) {
+        const foundOutput = document.getElementById(outputName);
+        const foundInput = document.getElementById(inputName);
+        const foundSubmitButton = document.getElementById(submitButtonName);
+        if (!(foundOutput instanceof HTMLDivElement)) {
+            throw new Error(`Output container '${outputName}' must be an existing div.`);
+        }
+        if (!(foundInput instanceof HTMLTextAreaElement)) {
+            throw new Error(`Input field '${inputName}' must be an existing textarea.`);
+        }
+        if (!(foundSubmitButton instanceof HTMLButtonElement)) {
+            throw new Error(`Submit button '${submitButtonName}' must be an existing button.`);
+        }
+        this._submitButton = foundSubmitButton;
+        this._outputContainer = foundOutput;
+        this._inputField = foundInput;
+    }
+    async makeRequest() {
+        const sanitized = document.createElement("div");
+        if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
+            throw new Error("This browser does not support safe HTML sanitization.");
+        }
+        const response = await fetch("/execute", {
+            method: "POST",
+            headers: { "Content-Type": "text/plain; charset=utf-8" },
+            body: this._inputField.value
+        });
+        if (!response.ok) {
+            throw new Error(`Calculation request failed with status ${response.status}.`);
+        }
+        sanitized.setHTML(await response.text());
+        this._outputContainer.append(...sanitized.childNodes);
+        this._inputField.value = "";
+    }
+    initialize() {
+        this._submitButton.addEventListener("click", () => {
+            this.makeRequest().catch((error) => {
+                alert(`Error during request: ${error}`);
+            });
+        });
+        this._inputField.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+                event.preventDefault();
+                this.makeRequest().catch((error) => {
+                    alert(`Error during request: ${error}`);
+                });
+            }
+        });
+    }
+}
+//# sourceMappingURL=script.js.map

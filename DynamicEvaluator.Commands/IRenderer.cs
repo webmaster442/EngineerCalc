@@ -2,5 +2,5 @@
 
 public interface IRenderer
 {
-    void Clear();
+    Task ClearAsync();
 }

@@ -1,0 +1,40 @@
+﻿html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+body > main.container-fluid {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+}
+
+#inputContainer {
+    background-color: red;
+    flex: 0 0 auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    padding-top: 0.5rem;
+}
+
+    #inputContainer #inputBox {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    #inputContainer .submitButton {
+        flex: 0 0 auto;
+        width: auto;
+    }
+
+#outputContainer {
+    background-color: green;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}

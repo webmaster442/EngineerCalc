@@ -9,12 +9,35 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="EmbeddedFiles\index.html" />
+    <None Remove="EmbeddedFiles\pico.violet.min.css" />
+    <None Remove="EmbeddedFiles\script.js" />
+    <None Remove="EmbeddedFiles\style.css" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="EmbeddedFiles\index.html" />
+    <EmbeddedResource Include="EmbeddedFiles\pico.violet.min.css" />
+    <EmbeddedResource Include="EmbeddedFiles\script.js" />
+    <EmbeddedResource Include="EmbeddedFiles\style.css">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\DynamicEvaluator.Commands\DynamicEvaluator.Commands.csproj" />
     <ProjectReference Include="..\DynamicEvaluator.TypeSystem\DynamicEvaluator.TypeSystem.csproj" />
     <ProjectReference Include="..\DynamicEvaluator\DynamicEvaluator.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="EmbeddedFiles\script.ts">
+      <Generator>"p:\node\npx.cmd tsc"</Generator>
+    </None>
   </ItemGroup>
   
 </Project>
