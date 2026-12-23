@@ -1,12 +1,18 @@
 ﻿using DynamicEvaluator;
 using DynamicEvaluator.Commands;
 
+using CSharpMath.VectSharp;
+
+using VectSharp;
+using VectSharp.SVG;
+
+using System.Xml;
+
 namespace EngineerCalc;
 
 internal sealed class HtmlRenderer : IRenderer
 {
     private readonly HttpResponse _response;
-
 
     public HtmlRenderer(HttpResponse response)
     {
@@ -27,7 +33,16 @@ internal sealed class HtmlRenderer : IRenderer
 
     internal async Task ResultAsync(IExpression expression, DynamicEvaluator.TypeSystem.Result calculation)
     {
-        await _response.WriteAsync($"<p class=\"expression\">{expression.ToLatex()}</p>");
+        var painter = new MathPainter
+        {
+            LaTeX = expression.ToLatex()
+        };
+        Page page = painter.DrawToPage();
+        XmlDocument svg = page.SaveAsSVG();
+
+        var svgText = svg.OuterXml;
+
+        await _response.WriteAsync($"<p class=\"expression\">{svg.OuterXml}</p>");
         await _response.WriteAsync($"<p class=\"result\">{calculation}</p>");
         await _response.Body.FlushAsync();
     }

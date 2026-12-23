@@ -2,6 +2,7 @@ class Frontend {
     private readonly _outputContainer: HTMLDivElement;
     private readonly _inputField: HTMLTextAreaElement;
     private readonly _submitButton: HTMLButtonElement;
+    private readonly _sanitizer: Sanitizer;
 
     constructor(outputName: string, inputName: string, submitButtonName: string) {
         const foundOutput = document.getElementById(outputName);
@@ -23,6 +24,16 @@ class Frontend {
         this._submitButton = foundSubmitButton;
         this._outputContainer = foundOutput;
         this._inputField = foundInput;
+
+        const config: SanitizerConfig = {
+            attributes: [
+                "class", "viewBox", "version",
+                "style", "d", "stroke", "fill",
+                "fill-opacity", "transform", "fill-rule"
+            ],
+        };
+
+        this._sanitizer = new Sanitizer(config);
     }
 
     private async makeRequest(): Promise<void> {
@@ -41,9 +52,13 @@ class Frontend {
             throw new Error(`Calculation request failed with status ${response.status}.`);
         }
 
-        sanitized.setHTML(await response.text());
+        sanitized.setHTML(await response.text(), { sanitizer: this._sanitizer });
+
         this._outputContainer.append(...sanitized.childNodes);
         this._inputField.value = "";
+        this._inputField.focus();
+        //scroll to the bottom of the output container
+        this._outputContainer.scrollTop = this._outputContainer.scrollHeight;
     }
 
     public initialize(): void {
@@ -60,5 +75,6 @@ class Frontend {
                 });
             }
         });
+        this._inputField.focus();
     }
 }
