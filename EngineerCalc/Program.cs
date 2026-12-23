@@ -1,135 +1,48 @@
-﻿//-----------------------------------------------------------------------------
-// (c) 2024-2026 Ruzsinszki Gábor
-// This code is licensed under MIT license (see LICENSE for details)
-//-----------------------------------------------------------------------------
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Http.HttpResults;
 
-using DynamicEvaluator;
+var builder = WebApplication.CreateSlimBuilder(args);
 
-using EngineerCalc;
-using EngineerCalc.Domain;
-using EngineerCalc.DomainServices;
-using EngineerCalc.Extensions;
-using EngineerCalc.Infrastructure;
-using EngineerCalc.Tui;
-using EngineerCalc.Tui.Readline;
-
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-
-using Spectre.Console;
-
-using Webmaster442.WindowsTerminal;
-
-var appState = new State();
-
-using var loggerprovider = new LoggerProvider(100, TimeProvider.System);
-var loggerFactory = LoggerFactory.Create(builder =>
+builder.Services.ConfigureHttpJsonOptions(options =>
 {
-    builder.ClearProviders();
-    builder.AddProvider(loggerprovider);
-    builder.SetMinimumLevel(LogLevel.Debug);
+    options.SerializerOptions.TypeInfoResolverChain.Insert(0, AppJsonSerializerContext.Default);
 });
 
-var timeProvider = new NtpBasedTimeProvider(TimeProvider.System, loggerFactory);
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
 
-await timeProvider.Update();
+var app = builder.Build();
 
-var expressionFactory = new ExpressionFactory(timeProvider);
-var evaluatorApi = new EvaluatorApi(new VariablesAndConstantsCollection(), expressionFactory, appState);
-var commandRunnerApi = new CommandRunnerApi();
-var fileSystem = new FileSystem();
-
-IConfiguration config = 
-    new ConfigurationBuilder()
-        .AddJsonFile("appsettings.json")
-        .Build();
-
-var services = new ServiceCollection();
-services.AddSingleton(appState);
-services.AddSingleton(loggerprovider);
-services.AddSingleton<TimeProvider>(TimeProvider.System);
-services.AddSingleton<IConfiguration>(config);
-services.AddSingleton<ILoggerFactory>(loggerFactory);
-services.AddSingleton<IApplicationApi, ApplicationApi>();
-services.AddSingleton<IEvaluatorApi>(evaluatorApi);
-services.AddSingleton<ICommandRunnerApi>(commandRunnerApi);
-services.AddSingleton<IFileSystem>(fileSystem);
-services.AddSingleton<IRemoteApiCache, ZipCache>();
-services.AddSingleton<IRemoteApiClient, RemoteApiClient>();
-services.AddSingleton<ScriptFileRunner>();
-services.AddSingleton(expressionFactory);
-
-Console.OutputEncoding = System.Text.Encoding.UTF8;
-
-var runner = new CommandRunner(services, loggerFactory.CreateLogger<CommandRunner>());
-
-await commandRunnerApi.Init(runner);
-
-var lineCompleter = new LineCompleter(expressionFactory.KnownFunctions,
-                                      commandRunnerApi.KnownCommands,
-                                      evaluatorApi,
-                                      fileSystem,
-                                      appState);
-
-var readline = new LineReader(lineCompleter);
-
-AnsiConsole.Clear();
-
-await runner.RunAsync([".intro"]);
-
-var logger = loggerFactory.CreateLogger("Program");
-
-while (true)
+if (app.Environment.IsDevelopment())
 {
-    Terminal.ShellIntegration.StartOfPrompt();
-    Prompt.DoPrompt(appState);
-    Terminal.ShellIntegration.CommandStart();
-    string line = readline.ReadLine(" ─> ");
-    Terminal.ShellIntegration.CommandExecuted();
-    if (string.IsNullOrWhiteSpace(line))
-        continue;
+    app.MapOpenApi();
+}
 
-    List<string> tokens = line.SplitBySpaceOrQuotes().ToList();
+Todo[] sampleTodos =
+[
+    new(1, "Walk the dog"),
+    new(2, "Do the dishes", DateOnly.FromDateTime(DateTime.Now)),
+    new(3, "Do the laundry", DateOnly.FromDateTime(DateTime.Now.AddDays(1))),
+    new(4, "Clean the bathroom"),
+    new(5, "Clean the car", DateOnly.FromDateTime(DateTime.Now.AddDays(2)))
+];
 
-    try
-    {
-        switch (tokens.IdentifyState(commandRunnerApi.KnownCommands.Keys))
-        {
-            case CommandState.Empty:
-                continue;
-            case CommandState.NotACommand:
-                ScriptFileRunner.EvaluateExpression(appState, expressionFactory, evaluatorApi, line);
-                break;
-            case CommandState.KnownCommand:
-                await runner.RunAsync(tokens);
-                break;
-            case CommandState.UnknownCommand:
-                AnsiConsole.WriteLine($"Unknown command: {tokens[0]}");
-                logger.LogWarning("Unknown command: {command}", tokens[0]);
-                break;
-        }
-        Terminal.ShellIntegration.CommandFinished(0);
-    }
-    catch (Exception ex)
-    {
-        logger.LogError(ex, "An error occurred while executing the command: {Command}", line);
+var todosApi = app.MapGroup("/todos");
+todosApi.MapGet("/", () => sampleTodos)
+        .WithName("GetTodos");
 
-        if (ex is InvalidOperationException or OverflowException)
-        {
-            AnsiConsole.MarkupLineInterpolated($"[red]{ex.Message}[/]");
-            Terminal.ShellIntegration.CommandFinished(-1);
-            continue;
-        }
-       
-#if DEBUG
-        AnsiConsole.WriteException(ex, ExceptionFormats.Default);
-#else
-        AnsiConsole.WriteException(ex, ExceptionFormats.NoStackTrace);
-#endif
-    }
-    finally
-    {
-        AnsiConsole.WriteLine();
-    }
+todosApi.MapGet("/{id}", Results<Ok<Todo>, NotFound> (int id) =>
+    sampleTodos.FirstOrDefault(a => a.Id == id) is { } todo
+        ? TypedResults.Ok(todo)
+        : TypedResults.NotFound())
+    .WithName("GetTodoById");
+
+app.Run();
+
+public record Todo(int Id, string? Title, DateOnly? DueBy = null, bool IsComplete = false);
+
+[JsonSerializable(typeof(Todo[]))]
+internal partial class AppJsonSerializerContext : JsonSerializerContext
+{
+
 }
