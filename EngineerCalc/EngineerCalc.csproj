@@ -38,7 +38,7 @@
 
   <ItemGroup>
     <None Update="EmbeddedFiles\script.ts">
-      <Generator>"p:\node\npx.cmd tsc"</Generator>
+      <Generator></Generator>
     </None>
   </ItemGroup>
   

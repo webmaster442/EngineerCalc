@@ -8,6 +8,6 @@ public static class Extensions
 {
     public static void RegisterCommands(this IServiceCollection services)
     {
-        services.AddKeyedSingleton<ClearCommand>(".clear");
+        services.AddKeyedSingleton<ICommand, ClearCommand>(".clear");
     }
 }

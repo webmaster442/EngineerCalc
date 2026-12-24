@@ -42,7 +42,12 @@ class Frontend {
         if (!response.ok) {
             throw new Error(`Calculation request failed with status ${response.status}.`);
         }
-        sanitized.setHTML(await response.text(), { sanitizer: this._sanitizer });
+        let responseText = await response.text();
+        sanitized.setHTML(responseText, { sanitizer: this._sanitizer });
+        const commands = Array.from(sanitized.querySelectorAll("div.cmd[data-cmd]"), (element) => element.getAttribute("data-cmd")).filter((command) => command !== null);
+        if (commands.indexOf("clear") !== -1) {
+            this._outputContainer.innerHTML = "";
+        }
         this._outputContainer.append(...sanitized.childNodes);
         this._inputField.value = "";
         this._inputField.focus();

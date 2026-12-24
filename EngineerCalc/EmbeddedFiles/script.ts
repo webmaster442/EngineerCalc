@@ -1,16 +1,22 @@
 class Frontend {
     private readonly _outputContainer: HTMLDivElement;
+    private readonly _promptContainer: HTMLDivElement;
     private readonly _inputField: HTMLTextAreaElement;
     private readonly _submitButton: HTMLButtonElement;
     private readonly _sanitizer: Sanitizer;
 
-    constructor(outputName: string, inputName: string, submitButtonName: string) {
+    constructor(outputName: string, promptName: string, inputName: string, submitButtonName: string) {
         const foundOutput = document.getElementById(outputName);
+        const foundPrompt = document.getElementById(promptName);
         const foundInput = document.getElementById(inputName);
         const foundSubmitButton = document.getElementById(submitButtonName);
 
         if (!(foundOutput instanceof HTMLDivElement)) {
             throw new Error(`Output container '${outputName}' must be an existing div.`);
+        }
+
+        if (!(foundPrompt instanceof HTMLDivElement)) {
+            throw new Error(`Prompt container '${promptName}' must be an existing div.`);
         }
 
         if (!(foundInput instanceof HTMLTextAreaElement)) {
@@ -23,6 +29,7 @@ class Frontend {
 
         this._submitButton = foundSubmitButton;
         this._outputContainer = foundOutput;
+        this._promptContainer = foundPrompt;
         this._inputField = foundInput;
 
         const config: SanitizerConfig = {
@@ -36,8 +43,26 @@ class Frontend {
         this._sanitizer = new Sanitizer(config);
     }
 
+    private async updatePrompt(): Promise<void> {
+        const sanitized: HTMLDivElement = document.createElement("div");
+        if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
+            throw new Error("This browser does not support safe HTML sanitization.");
+        }
+        const response = await fetch("/prompt", {
+                method: "GET",
+        });
+
+        if (!response.ok) {
+            throw new Error(`Prompt request failed with status ${response.status}.`);
+        }
+
+        let responseText: string = await response.text();
+        sanitized.setHTML(responseText, { sanitizer: this._sanitizer });
+        this._promptContainer.innerHTML = sanitized.innerHTML;
+    }
+
     private async makeRequest(): Promise<void> {
-        const sanitized = document.createElement("div");
+        const sanitized: HTMLDivElement = document.createElement("div");
         if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
             throw new Error("This browser does not support safe HTML sanitization.");
         }
@@ -52,10 +77,21 @@ class Frontend {
             throw new Error(`Calculation request failed with status ${response.status}.`);
         }
 
-        sanitized.setHTML(await response.text(), { sanitizer: this._sanitizer });
+        let responseText: string = await response.text();
+        sanitized.setHTML(responseText, { sanitizer: this._sanitizer });
+
+        const commands = Array.from(
+            sanitized.querySelectorAll("div.cmd[data-cmd]"),
+            (element) => element.getAttribute("data-cmd")
+        ).filter((command): command is string => command !== null);
+
+        if (commands.indexOf("clear") !== -1) {
+            this._outputContainer.innerHTML = "";
+        }
 
         this._outputContainer.append(...sanitized.childNodes);
         this._inputField.value = "";
+        this.updatePrompt();
         this._inputField.focus();
         //scroll to the bottom of the output container
         this._outputContainer.scrollTop = this._outputContainer.scrollHeight;
@@ -75,6 +111,7 @@ class Frontend {
                 });
             }
         });
+        this.updatePrompt();
         this._inputField.focus();
     }
 }

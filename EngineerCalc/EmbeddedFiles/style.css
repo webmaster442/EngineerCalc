@@ -7,7 +7,7 @@ body > main.container-fluid {
     display: flex;
     flex-direction: column;
     height: 100%;
-    padding: 0;
+    padding: 0.25rem;
 }
 
 #inputContainer {
@@ -15,10 +15,10 @@ body > main.container-fluid {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-    padding-top: 0.5rem;
+    gap: var(--pico-border-width);
+    padding-left: var(--pico-border-width);
+    padding-right: var(--pico-border-width);
+    padding-top: var(--pico-border-width);
 }
 
     #inputContainer #inputBox {
@@ -36,15 +36,17 @@ body > main.container-fluid {
     min-height: 0;
     overflow: auto;
     padding-left: 1rem;
+    border: 1px solid #cfd5e2;
+    border-radius: 10px;
 }
 
 /* Styles */
 #outputContainer p {
-    font-size: 1.5rem;
-}
+    font-size: 1rem;
 
+}
 .expression svg {
-    max-height: 1.5rem;
+    max-height: 1rem;
 }
 
 .result {
