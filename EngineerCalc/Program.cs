@@ -31,7 +31,8 @@ if (app.Environment.IsDevelopment())
 FrontendRouteHandler frontend = new();
 LogicRouteHanlder logic = new(app.Services.GetRequiredService<CommandRunner>(),
                               app.Services.GetRequiredService<ExpressionFactory>(),
-                              app.Services.GetRequiredService<IMemoryCache>());
+                              app.Services.GetRequiredService<IMemoryCache>(),
+                              app.Services.GetRequiredService<ILoggerFactory>());
 
 frontend.Map(app);
 logic.Map(app);

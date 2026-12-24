@@ -1,8 +1,8 @@
 ﻿using DynamicEvaluator;
 
-namespace EngineerCalc;
+namespace DynamicEvaluator.Commands;
 
-internal sealed record class SessionData
+public sealed record class SessionData
 {
     public VariablesAndConstantsCollection Variables { get; }
 

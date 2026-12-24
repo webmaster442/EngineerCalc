@@ -1,8 +1,8 @@
 ﻿namespace DynamicEvaluator.Commands;
 
-public abstract class CommandBase<TSettings> : ICommand where TSettings: SettingsBase, new()
+public closed class CommandBase<TSettings> : ICommand where TSettings: SettingsBase, new()
 {
-    public async Task<Result> ExecuteAsync(IEnumerable<string> inputTokens, IRenderer output, CancellationToken cancellationToken)
+    public async Task<CommandResult> ExecuteAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
     {
         TSettings settings = new TSettings();
         settings.Fill(inputTokens);
@@ -12,11 +12,11 @@ public abstract class CommandBase<TSettings> : ICommand where TSettings: Setting
         if (!settings.TryValidate(validationErrors))
         {
             string errorMessage = string.Join(Environment.NewLine, validationErrors);
-            return new Result.Error(errorMessage);
+            return new CommandResult.Error(errorMessage);
         }
 
-        return await ExecuteInternalAsync(settings, output, cancellationToken);
+        return await ExecuteInternalAsync(settings, host, cancellationToken);
     }
 
-    protected abstract Task<Result> ExecuteInternalAsync(TSettings settings, IRenderer output, CancellationToken cancellationToken);
+    protected abstract Task<CommandResult> ExecuteInternalAsync(TSettings settings, ICommandHost host, CancellationToken cancellationToken);
 }

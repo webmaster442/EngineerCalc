@@ -37,7 +37,7 @@ class Frontend {
                 // html
                 "class", "name", "open", "style",
                 // svg
-                "id", "class", "style", "lang", "tabindex", "role", "focusable", "xmlns",
+                "id", "lang", "tabindex", "role", "focusable", "xmlns",
                 "xmlns:xlink", "xml:base", "xml:lang", "xml:space",
                 // Presentation attributes
                 "alignment-baseline", "baseline-shift", "clip", "clip-path", "clip-rule",
@@ -70,10 +70,10 @@ class Frontend {
                 "specularExponent", "kernelUnitLength", "order", "targetX", "targetY", "edgeMode", "kernelMatrix",
                 "divisor", "bias", "preserveAlpha", "scale", "xChannelSelector", "yChannelSelector", "mode", "operator",
                 "k1", "k2", "k3", "k4", "type", "values", "tableValues", "amplitude", "exponent", "intercept", "slope",
-                "azimuth", "elevation", "pointsAtX", "pointsAtY", "pointsAtZ", "limitingConeAngle", "lighting-color",
+                "azimuth", "elevation", "pointsAtX", "pointsAtY", "pointsAtZ", "limitingConeAngle",
                 // Animation attributes
                 "attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount",
-                "repeatDur", "fill", "calcMode", "values", "keyTimes", "keySplines", "from", "to", "by", "additive", "accumulate", "path", "keyPoints", "rotate",
+                "repeatDur", "calcMode", "keyTimes", "keySplines", "from", "to", "by", "additive", "accumulate", "path", "keyPoints", "rotate",
             ],
         };
 

@@ -1,11 +1,11 @@
 ﻿namespace DynamicEvaluator.Commands;
 
-public abstract class CommandBase : ICommand
+public closed class CommandBase : ICommand
 {
-    public async Task<Result> ExecuteAsync(IEnumerable<string> inputTokens, IRenderer output, CancellationToken cancellationToken)
+    public async Task<CommandResult> ExecuteAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
     {
-        return await ExecuteInternalAsync(inputTokens, output, cancellationToken);
+        return await ExecuteInternalAsync(inputTokens, host, cancellationToken);
     }
 
-    protected abstract Task<Result> ExecuteInternalAsync(IEnumerable<string> inputTokens, IRenderer output, CancellationToken cancellationToken);
+    protected abstract Task<CommandResult> ExecuteInternalAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken);
 }

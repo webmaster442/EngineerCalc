@@ -11,26 +11,26 @@ public sealed class CommandRunner
         _commandRegistrations = commandRegistrations;
     }
 
-    public async Task<Result> ExecuteAsync(string input, IRenderer output, CancellationToken cancellationToken)
+    public async Task<CommandResult> ExecuteAsync(string input, ICommandHost commandHost, CancellationToken cancellationToken)
     {
         if (string.IsNullOrEmpty(input))
         {
-            return new Result.Success();
+            return new CommandResult.Success();
         }
 
         IReadOnlyList<string> tokens = Tokenize(input);
 
         if (tokens.Count == 0)
         {
-            return new Result.Success();
+            return new CommandResult.Success();
         }
 
         string commandName = tokens[0];
         ICommand? command = _commandRegistrations.GetKeyedService<ICommand>(commandName);
 
         return command == null
-            ? new Result.Error($"Command '{commandName}' not found.")
-            : await command.ExecuteAsync(tokens.Skip(1), output, cancellationToken);
+            ? new CommandResult.Error($"Command '{commandName}' not found.")
+            : await command.ExecuteAsync(tokens.Skip(1), commandHost, cancellationToken);
     }
 
     private static IReadOnlyList<string> Tokenize(string input)

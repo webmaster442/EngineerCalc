@@ -2,9 +2,9 @@
 
 internal sealed class ClearCommand : CommandBase
 {
-    protected override async Task<Result> ExecuteInternalAsync(IEnumerable<string> inputTokens, IRenderer output, CancellationToken cancellationToken)
+    protected override async Task<CommandResult> ExecuteInternalAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
     {
-        await output.ClearAsync();
-        return new Result.Success();
+        await host.Renderer.ClearAsync();
+        return new CommandResult.Success();
     }
 }

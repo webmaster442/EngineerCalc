@@ -9,5 +9,7 @@ public static class Extensions
     public static void RegisterCommands(this IServiceCollection services)
     {
         services.AddKeyedSingleton<ICommand, ClearCommand>(".clear");
+        services.AddKeyedSingleton<ICommand, InfixCommand>(".infix");
+        services.AddKeyedSingleton<ICommand, PostfixCommand>(".postfix");
     }
 }

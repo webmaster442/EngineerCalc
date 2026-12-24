@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\DynamicEvaluator.TypeSystem\DynamicEvaluator.TypeSystem.csproj" />
+    <ProjectReference Include="..\DynamicEvaluator\DynamicEvaluator.csproj" />
   </ItemGroup>
 
 </Project>
