@@ -4,6 +4,8 @@ using DynamicEvaluator.TypeSystem;
 
 using EngineerCalc;
 
+using Microsoft.Extensions.Caching.Memory;
+
 var builder = WebApplication.CreateSlimBuilder(args);
 
 //builder.Services.ConfigureHttpJsonOptions(options =>
@@ -13,6 +15,7 @@ var builder = WebApplication.CreateSlimBuilder(args);
 
 builder.Services.AddOpenApi();
 builder.Services.RegisterCommands();
+builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<ITimePointProvider, NtpBasedTimeProvider>();
@@ -26,7 +29,9 @@ if (app.Environment.IsDevelopment())
 }
 
 FrontendRouteHandler frontend = new();
-LogicRouteHanlder logic = new(app.Services.GetRequiredService<CommandRunner>(), app.Services.GetRequiredService<ExpressionFactory>());
+LogicRouteHanlder logic = new(app.Services.GetRequiredService<CommandRunner>(),
+                              app.Services.GetRequiredService<ExpressionFactory>(),
+                              app.Services.GetRequiredService<IMemoryCache>());
 
 frontend.Map(app);
 logic.Map(app);

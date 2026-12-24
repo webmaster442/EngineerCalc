@@ -1,49 +1,101 @@
-﻿using DynamicEvaluator;
-using DynamicEvaluator.Commands;
+﻿using System.Xml;
 
 using CSharpMath.VectSharp;
 
+using DynamicEvaluator.Commands;
+
 using VectSharp;
 using VectSharp.SVG;
-
-using System.Xml;
 
 namespace EngineerCalc;
 
 internal sealed class HtmlRenderer : IRenderer
 {
     private readonly HttpResponse _response;
+    private readonly HtmlBuilder _htmlBuilder;
 
     public HtmlRenderer(HttpResponse response)
     {
         _response = response;
+        _htmlBuilder = new HtmlBuilder(1024);
+    }
+
+    private async Task TransmitAsync(string html)
+    {
+        await _response.WriteAsync(html);
+        await _response.Body.FlushAsync();
+    }
+
+    private static string Command(string cmd)
+    {
+        return $"<div class=\"cmd\" data-cmd=\"{cmd}\"/>";
     }
 
     public async Task ClearAsync()
     {
-        await _response.WriteAsync("<div class=\"cmd\" data-cmd=\"clear\"/>");
-        await _response.Body.FlushAsync();
+        await TransmitAsync(Command("clear"));
     }
 
-    internal async Task ErrorAssync(string message)
+    public async Task ErrorAsync(string message)
     {
-        await _response.WriteAsync($"<p class=\"error\">{message}</p>");
-        await _response.Body.FlushAsync();
+        string html = _htmlBuilder
+            .Clear()
+            .Paragraph("error", message)
+            .ToString();
+
+        await TransmitAsync(html);
     }
 
-    internal async Task ResultAsync(IExpression expression, DynamicEvaluator.TypeSystem.Result calculation)
+    public async Task ErrorAsync(string header, string message)
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .Details("lastResult",
+                    summary => summary.Paragraph("expression", header),
+                    content => content.Paragraph("error", message),
+                    true)
+            .ToString();
+
+        await TransmitAsync(html);
+    }
+
+    public async Task ResultAsync(string latex, DynamicEvaluator.TypeSystem.Result calculation)
     {
         var painter = new MathPainter
         {
-            LaTeX = expression.ToLatex()
+            LaTeX = latex,
         };
         Page page = painter.DrawToPage();
         XmlDocument svg = page.SaveAsSVG();
 
-        var svgText = svg.OuterXml;
+        string html = _htmlBuilder
+            .Clear()
+            .Details("lastResult",
+                    summary => summary.Paragraph("expression", svg.OuterXml, encode: false),
+                     content => content.Paragraph("result", calculation.ToString()),
+                     true)
+            .ToString();
 
-        await _response.WriteAsync($"<p class=\"expression\">{svg.OuterXml}</p>");
-        await _response.WriteAsync($"<p class=\"result\">{calculation}</p>");
-        await _response.Body.FlushAsync();
+        await TransmitAsync(html);
+    }
+
+    public async Task ResultAsync(string latex, string errorMessage)
+    {
+        var painter = new MathPainter
+        {
+            LaTeX = latex,
+        };
+        Page page = painter.DrawToPage();
+        XmlDocument svg = page.SaveAsSVG();
+
+        string html = _htmlBuilder
+            .Clear()
+            .Details("lastResult",
+                    summary => summary.Paragraph("expression", svg.OuterXml, encode: false),
+                    content => content.Paragraph("error", errorMessage),
+                    true)
+            .ToString();
+
+        await TransmitAsync(html);
     }
 }

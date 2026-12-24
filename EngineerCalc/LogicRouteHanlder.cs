@@ -59,7 +59,7 @@ internal sealed class LogicRouteHanlder : RouteHandler
                 }
                 else if (result is Result.Error error)
                 {
-                    await renderer.ErrorAssync(error.Message);
+                    await renderer.ResultAsync(input, error.Message);
                 }
             }
             else
@@ -72,14 +72,14 @@ internal sealed class LogicRouteHanlder : RouteHandler
 
                 var calculation = expression.Evaluate(session.Variables);
 
-                await renderer.ResultAsync(expression, calculation);
+                await renderer.ResultAsync(expression.ToLatex(), calculation);
 
                 UpdateSession(context, session);
             }
         }
         catch (Exception ex)
         {
-            await renderer.ErrorAssync($"An unexpected error occurred: {ex.Message}");
+            await renderer.ErrorAsync($"An unexpected error occurred: {ex.Message}");
         }
     }
 
@@ -102,15 +102,15 @@ internal sealed class LogicRouteHanlder : RouteHandler
         return session;
     }
 
-    private string CalculateSessionId(HttpContext context)
+    private static string CalculateSessionId(HttpContext context)
     {
-        using var Sha256 = System.Security.Cryptography.SHA256.Create();
+        using var sha256 = System.Security.Cryptography.SHA256.Create();
         using var memoryStream = new MemoryStream(new byte[4096]);
         memoryStream.Write(context.Connection.RemoteIpAddress?.MapToIPv6().GetAddressBytes());
         memoryStream.Write(context.Request.Headers.UserAgent.GetBytes());
         memoryStream.Write(context.Request.Headers.AcceptLanguage.GetBytes());
         memoryStream.Seek(0, SeekOrigin.Begin);
-        return Convert.ToBase64String(Sha256.ComputeHash(memoryStream));
+        return Convert.ToBase64String(sha256.ComputeHash(memoryStream));
 
     }
 }

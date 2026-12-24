@@ -34,9 +34,46 @@ class Frontend {
 
         const config: SanitizerConfig = {
             attributes: [
-                "class", "viewBox", "version",
-                "style", "d", "stroke", "fill",
-                "fill-opacity", "transform", "fill-rule"
+                // html
+                "class", "name", "open", "style",
+                // svg
+                "id", "class", "style", "lang", "tabindex", "role", "focusable", "xmlns",
+                "xmlns:xlink", "xml:base", "xml:lang", "xml:space",
+                // Presentation attributes
+                "alignment-baseline", "baseline-shift", "clip", "clip-path", "clip-rule",
+                "color", "color-interpolation", "color-interpolation-filters", "color-profile",
+                "color-rendering", "cursor", "direction", "display", "dominant-baseline", "fill",
+                "fill-opacity", "fill-rule", "filter", "flood-color", "flood-opacity", "font-family",
+                "font-size", "font-size-adjust", "font-stretch", "font-style", "font-variant",
+                "font-weight", "glyph-orientation-horizontal", "glyph-orientation-vertical",
+                "image-rendering", "letter-spacing", "lighting-color", "marker-end", "marker-mid",
+                "marker-start", "mask", "opacity", "overflow", "paint-order", "pointer-events",
+                "shape-rendering", "stop-color", "stop-opacity", "stroke", "stroke-dasharray",
+                "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit",
+                "stroke-opacity", "stroke-width", "text-anchor", "text-decoration", "text-rendering",
+                "transform", "transform-origin", "unicode-bidi", "vector-effect", "visibility",
+                "word-spacing", "writing-mode",
+                // Geometry attributes
+                "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height", "d",
+                "pathLength", "points", "viewBox", "preserveAspectRatio", "refX", "refY", "orient",
+                "markerWidth", "markerHeight", "markerUnits",
+                // Gradient attributes
+                "gradientUnits", "gradientTransform", "spreadMethod", "fx", "fy", "fr", "offset",
+                // Pattern attributes
+                "patternUnits", "patternContentUnits", "patternTransform", "patternX", "patternY",
+                "patternWidth", "patternHeight",
+                // Mask and clip attributes
+                "maskUnits", "maskContentUnits", "clipPathUnits",
+                // Filter attributes
+                "filterUnits", "primitiveUnits",
+                "in", "in2", "result", "stdDeviation", "surfaceScale", "diffuseConstant", "specularConstant",
+                "specularExponent", "kernelUnitLength", "order", "targetX", "targetY", "edgeMode", "kernelMatrix",
+                "divisor", "bias", "preserveAlpha", "scale", "xChannelSelector", "yChannelSelector", "mode", "operator",
+                "k1", "k2", "k3", "k4", "type", "values", "tableValues", "amplitude", "exponent", "intercept", "slope",
+                "azimuth", "elevation", "pointsAtX", "pointsAtY", "pointsAtZ", "limitingConeAngle", "lighting-color",
+                // Animation attributes
+                "attributeName", "attributeType", "begin", "dur", "end", "min", "max", "restart", "repeatCount",
+                "repeatDur", "fill", "calcMode", "values", "keyTimes", "keySplines", "from", "to", "by", "additive", "accumulate", "path", "keyPoints", "rotate",
             ],
         };
 
@@ -49,7 +86,7 @@ class Frontend {
             throw new Error("This browser does not support safe HTML sanitization.");
         }
         const response = await fetch("/prompt", {
-                method: "GET",
+            method: "GET",
         });
 
         if (!response.ok) {
