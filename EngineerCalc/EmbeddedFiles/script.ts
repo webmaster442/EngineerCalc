@@ -98,6 +98,13 @@ class Frontend {
         this._promptContainer.innerHTML = sanitized.innerHTML;
     }
 
+    private toggleLastResults(): void {
+        const results = this._outputContainer.querySelectorAll<HTMLDetailsElement>('details[name="lastResult"]');
+        results.forEach((result, index) => {
+            result.open = index === results.length - 1;
+        });
+    }
+
     private async makeRequest(): Promise<void> {
         const sanitized: HTMLDivElement = document.createElement("div");
         if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
@@ -127,6 +134,9 @@ class Frontend {
         }
 
         this._outputContainer.append(...sanitized.childNodes);
+
+        this.toggleLastResults();
+
         this._inputField.value = "";
         this.updatePrompt();
         this._inputField.focus();

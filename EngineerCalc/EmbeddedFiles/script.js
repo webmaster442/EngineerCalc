@@ -78,6 +78,12 @@ class Frontend {
         sanitized.setHTML(responseText, { sanitizer: this._sanitizer });
         this._promptContainer.innerHTML = sanitized.innerHTML;
     }
+    toggleLastResults() {
+        const results = this._outputContainer.querySelectorAll('details[name="lastResult"]');
+        results.forEach((result, index) => {
+            result.open = index === results.length - 1;
+        });
+    }
     async makeRequest() {
         const sanitized = document.createElement("div");
         if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
@@ -98,6 +104,7 @@ class Frontend {
             this._outputContainer.innerHTML = "";
         }
         this._outputContainer.append(...sanitized.childNodes);
+        this.toggleLastResults();
         this._inputField.value = "";
         this.updatePrompt();
         this._inputField.focus();

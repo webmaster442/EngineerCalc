@@ -8,8 +8,9 @@
     <PublishAot>true</PublishAot>
     <Version>$([System.DateTime]::UtcNow.ToString("yyyy")).$([System.DateTime]::UtcNow.ToString("MM")).$([System.DateTime]::UtcNow.ToString("dd")).0</Version>
     <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+    <TypeScriptToolsVersion>latest</TypeScriptToolsVersion>
   </PropertyGroup>
-
+  
   <ItemGroup>
     <None Remove="EmbeddedFiles\index.html" />
     <None Remove="EmbeddedFiles\pico.violet.min.css" />
