@@ -1,7 +1,4 @@
 ﻿using System.Text;
-using System.Xml.Linq;
-
-using CSharpMath.Atom.Atoms;
 
 using DynamicEvaluator.Commands;
 
@@ -77,6 +74,37 @@ public class HtmlBuilder
     public HtmlBuilder Span(string content, Color color)
     {
         _builder.Append($"<span style=\"color:{color.ToString().ToLowerInvariant()}\">{System.Net.WebUtility.HtmlEncode(content)}</span>");
+        return this;
+    }
+
+    public HtmlBuilder BeginTable(string[] headers)
+    {
+        _builder.Append("<table>");
+        _builder.Append("<thead><tr>");
+        foreach (var header in headers)
+        {
+            _builder.Append($"<th>{System.Net.WebUtility.HtmlEncode(header)}</th>");
+        }
+        _builder.Append("</tr></thead>");
+        _builder.Append("<tbody>");
+        return this;
+    }
+
+    public HtmlBuilder AddTableRow(string[] cells)
+    {
+        _builder.Append("<tr>");
+        foreach (var cell in cells)
+        {
+            _builder.Append($"<td>{System.Net.WebUtility.HtmlEncode(cell)}</td>");
+        }
+        _builder.Append("</tr>");
+        return this;
+    }
+
+    public HtmlBuilder EndTable()
+    {
+        _builder.Append("</tbody>");
+        _builder.Append("</table>");
         return this;
     }
 

@@ -138,4 +138,22 @@ internal sealed class HtmlRenderer : IRenderer
 
         await TransmitAsync(html);
     }
+
+    public async Task WriteTableAsync(Table table)
+    {
+        _htmlBuilder
+            .Clear()
+            .BeginTable(table.Headers);
+
+        foreach (var row in table.Rows)
+        {
+            _htmlBuilder.AddTableRow(row);
+        }
+
+        string html = _htmlBuilder
+            .EndTable()
+            .ToString();
+
+        await TransmitAsync(html);
+    }
 }

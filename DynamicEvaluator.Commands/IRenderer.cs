@@ -11,25 +11,5 @@ public interface IRenderer
     Task EndCommandAsync();
     Task WriteLineAsync(string message, Color c = Color.Black);
     Task WriteAsync(string message, Color c = Color.Black);
-}
-
-
-public enum Color
-{
-    Black,
-    DarkBlue,
-    DarkGreen,
-    DarkCyan,
-    DarkRed,
-    DarkMagenta,
-    DarkYellow,
-    Gray,
-    DarkGray,
-    Blue,
-    Green,
-    Cyan,
-    Red,
-    Magenta,
-    Yellow,
-    White
+    Task WriteTableAsync(Table table);
 }
