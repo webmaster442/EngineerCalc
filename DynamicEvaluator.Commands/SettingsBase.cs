@@ -2,7 +2,9 @@
 
 public abstract class SettingsBase
 {
-    public abstract void Fill(IEnumerable<string> tokens);
+    public SettingsBase() { }
+
+    public abstract void Parse(IArgumentParser argumentParser);
 
     public virtual bool TryValidate(IList<string> errors)
     {

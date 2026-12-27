@@ -7,4 +7,5 @@ public interface ICommandHost
     IRenderer Renderer { get; }
     Version Version { get; }
     void UpdateSession();
+    IExpression Parse(string expression);
 }

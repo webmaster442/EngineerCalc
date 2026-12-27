@@ -1,23 +1,23 @@
 ﻿namespace DynamicEvaluator.Commands.Implementations;
 
-internal sealed class VariablesCommand : CommandBase
+internal sealed class VariablesCommand : VariablesCommandBase
 {
-    protected override async Task<CommandResult> ExecuteInternalAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
+    protected override bool FillTable(Table table, VariablesAndConstantsCollection variables, string filter)
     {
-        Table table = new Table
+        bool wasFilled = false;
+        foreach (var variable in variables.Variables())
         {
-            Headers = ["Name", "Value", "Type"]
-        };
-        foreach (var variable in host.Session.Variables.Variables())
-        {
-            table.Rows.Add(
-            [
-                variable.Key,
-                variable.Value.ToString(),
-                variable.Value.TypeState.ToString()
-            ]);
+            if (string.IsNullOrEmpty(filter) || variable.Key.PatternMatch(filter))
+            {
+                table.Rows.Add(
+                [
+                    variable.Key,
+                    variable.Value.ToString(),
+                    variable.Value.TypeState.ToString()
+                ]);
+                wasFilled = true;
+            }
         }
-        await host.Renderer.WriteTableAsync(table);
-        return CommandResult.SuccessResult;
+        return wasFilled;
     }
 }

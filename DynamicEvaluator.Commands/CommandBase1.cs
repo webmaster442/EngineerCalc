@@ -1,11 +1,73 @@
 ﻿namespace DynamicEvaluator.Commands;
 
-public closed class CommandBase<TSettings> : ICommand where TSettings: SettingsBase, new()
+public closed class CommandBase<TSettings> : ICommand where TSettings : SettingsBase, new()
 {
+    private sealed class ArgumentParser : IArgumentParser
+    {
+        private readonly Dictionary<string, string> _options;
+        private readonly HashSet<string> _switches;
+
+        public ArgumentParser(IEnumerable<string> inputTokens)
+        {
+            ArgumentNullException.ThrowIfNull(inputTokens);
+            _options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            _switches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            string? name = null;
+            foreach (string token in inputTokens)
+            {
+                ArgumentNullException.ThrowIfNull(token);
+                bool isName = token.Length > 1 && token[0] == '-'
+                    && !double.TryParse(token, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)
+                    && !double.TryParse(token, out _);
+
+                if (isName)
+                {
+                    name = token;
+                    _options.Remove(name);
+                    _switches.Add(name);
+                }
+                else if (name != null)
+                {
+                    _switches.Remove(name);
+                    _options[name] = token;
+                    name = null;
+                }
+                else
+                {
+                    throw new ArgumentException($"Unexpected argument value '{token}'.", nameof(inputTokens));
+                }
+            }
+        }
+
+        public IParsable<T> GetOption<T>(string name, T fallbackValue) where T : IParsable<T>
+        {
+            if (_options.TryGetValue(name, out string? value))
+            {
+                return T.TryParse(value, null, out T? result)
+                    ? result 
+                    : fallbackValue;
+            }
+            return fallbackValue;
+        }
+
+        public string GetOption(string name, string fallbackValue)
+        {
+            return _options.TryGetValue(name, out var value)
+                ? value 
+                : fallbackValue;
+        }
+
+        public bool GetSwitch(string name, bool fallbackValue = false)
+        {
+            return _switches.Contains(name) || fallbackValue;
+        }
+    }
+
     public async Task<CommandResult> ExecuteAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
     {
         TSettings settings = new TSettings();
-        settings.Fill(inputTokens);
+        settings.Parse(new ArgumentParser(inputTokens));
 
         List<string> validationErrors = new();
 

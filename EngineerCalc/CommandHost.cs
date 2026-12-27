@@ -1,4 +1,7 @@
-﻿using DynamicEvaluator.Commands;
+﻿using System.Diagnostics;
+
+using DynamicEvaluator;
+using DynamicEvaluator.Commands;
 
 using Microsoft.Extensions.Caching.Memory;
 
@@ -7,11 +10,13 @@ namespace EngineerCalc;
 internal sealed class CommandHost : ICommandHost
 {
     private readonly IMemoryCache _memoryCache;
+    private readonly ExpressionFactory _expressionFactory;
 
-    public CommandHost(HttpContext context, IMemoryCache memoryCache)
+    public CommandHost(HttpContext context, IMemoryCache memoryCache, ExpressionFactory expressionFactory)
     {
         SessionId = CalculateSessionId(context);
         _memoryCache = memoryCache;
+        _expressionFactory = expressionFactory;
         Renderer = new HtmlRenderer(context.Response);
         Session = GetSession();
         Version = GetVersion();
@@ -53,4 +58,14 @@ internal sealed class CommandHost : ICommandHost
 
     public void UpdateSession()
         => _memoryCache.Set(SessionId, Session, TimeSpan.FromHours(1));
+
+    public IExpression Parse(string expression)
+    {
+        return Session.ParseMode switch
+        {
+            ParseMode.Infix => _expressionFactory.Create(expression),
+            ParseMode.Postfix => _expressionFactory.CreateFromRpn(expression),
+            _ => throw new UnreachableException("Unknown parse mode"),
+        };
+    }
 }

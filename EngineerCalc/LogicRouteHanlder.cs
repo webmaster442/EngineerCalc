@@ -31,7 +31,7 @@ internal sealed class LogicRouteHanlder : RouteHandler
 
     private async Task Prompt(HttpContext context)
     {
-        CommandHost host = new CommandHost(context, _memoryCache);
+        CommandHost host = new CommandHost(context, _memoryCache, _expressionFactory);
         context.Response.ContentType = "text/html; charset=utf-8";
         await context.Response.WriteAsync("<p>");
         await context.Response.WriteAsync(host.Session.ParseMode == ParseMode.Infix ? "Infix mode" : "RPN mode");
@@ -46,14 +46,14 @@ internal sealed class LogicRouteHanlder : RouteHandler
 
         context.Response.ContentType = "text/html; charset=utf-8";
 
-        CommandHost host = new CommandHost(context, _memoryCache);
-
-        try
+        CommandHost host = new CommandHost(context, _memoryCache, _expressionFactory);
+        
+        if (input.StartsWith('.'))
         {
-            if (input.StartsWith('.'))
+            _logger.LogInformation("Executing command: {Command}, session: {sessionId}", input, host.SessionId);
+            await host.Renderer.BeginCommandAsync(input);
+            try
             {
-                _logger.LogInformation("Executing command: {Command}, session: {sessionId}", input, host.SessionId);
-                await host.Renderer.BeginCommandAsync(input);
                 CommandResult result = await _runner.ExecuteAsync(input, host, context.RequestAborted);
                 if (result is CommandResult.Success)
                 {
@@ -63,11 +63,23 @@ internal sealed class LogicRouteHanlder : RouteHandler
                 {
                     await host.Renderer.ErrorAsync(error.Message);
                 }
+            }
+            catch (Exception ex)
+            {
+                await host.Renderer.ErrorAsync($"An unexpected error occurred: {ex.Message}");
+                _logger.LogError(ex, "An unexpected error occurred while executing command)");
+            }
+            finally
+            {
                 await host.Renderer.EndCommandAsync();
             }
-            else
+        }
+        else
+        {
+            try
             {
                 _logger.LogInformation("Evaluating expression: {Expression}, session: {sessionId}", input, host.SessionId);
+
                 IExpression expression = (host.Session.ParseMode == ParseMode.Infix)
                     ? _expressionFactory.Create(input)
                     : _expressionFactory.CreateFromRpn(input);
@@ -78,11 +90,11 @@ internal sealed class LogicRouteHanlder : RouteHandler
 
                 host.UpdateSession();
             }
-        }
-        catch (Exception ex)
-        {
-            await host.Renderer.ErrorAsync($"An unexpected error occurred: {ex.Message}");
-            _logger.LogError(ex, "An unexpected error occurred while executing the command or evaluating the expression.");
+            catch (Exception ex)
+            {
+                await host.Renderer.ErrorAsync($"An unexpected error occurred: {ex.Message}");
+                _logger.LogError(ex, "An unexpected error occurred while executing the command or evaluating the expression.");
+            }
         }
     }
 }
