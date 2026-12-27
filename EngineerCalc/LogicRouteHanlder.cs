@@ -50,10 +50,10 @@ internal sealed class LogicRouteHanlder : RouteHandler
 
         try
         {
-
             if (input.StartsWith('.'))
             {
                 _logger.LogInformation("Executing command: {Command}, session: {sessionId}", input, host.SessionId);
+                await host.Renderer.BeginCommandAsync(input);
                 CommandResult result = await _runner.ExecuteAsync(input, host, context.RequestAborted);
                 if (result is CommandResult.Success)
                 {
@@ -61,8 +61,9 @@ internal sealed class LogicRouteHanlder : RouteHandler
                 }
                 else if (result is CommandResult.Error error)
                 {
-                    await host.Renderer.ResultAsync(input, error.Message);
+                    await host.Renderer.ErrorAsync(error.Message);
                 }
+                await host.Renderer.EndCommandAsync();
             }
             else
             {

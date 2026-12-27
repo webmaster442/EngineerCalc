@@ -11,5 +11,6 @@ public static class Extensions
         services.AddKeyedSingleton<ICommand, ClearCommand>(".clear");
         services.AddKeyedSingleton<ICommand, InfixCommand>(".infix");
         services.AddKeyedSingleton<ICommand, PostfixCommand>(".postfix");
+        services.AddKeyedSingleton<ICommand, VersionCommand>(".version");
     }
 }

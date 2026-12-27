@@ -1,4 +1,9 @@
 ﻿using System.Text;
+using System.Xml.Linq;
+
+using CSharpMath.Atom.Atoms;
+
+using DynamicEvaluator.Commands;
 
 namespace EngineerCalc;
 
@@ -33,6 +38,26 @@ public class HtmlBuilder
         return this;
     }
 
+    public HtmlBuilder BeginDetails(string name,string summary, bool isOpen)
+    {
+        _builder.Append($"<details name=\"{System.Net.WebUtility.HtmlEncode(name)}\"");
+        if (isOpen)
+        {
+            _builder.Append(" open");
+        }
+        _builder.Append('>');
+        _builder.Append("<summary>");
+        _builder.Append(System.Net.WebUtility.HtmlEncode(summary));
+        _builder.Append("</summary>");
+        return this;
+    }
+
+    public HtmlBuilder EndDetails()
+    {
+        _builder.Append("</details>");
+        return this;
+    }
+
     public HtmlBuilder Paragraph(string className, string content, bool encode = true)
     {
         if (encode)
@@ -40,6 +65,18 @@ public class HtmlBuilder
             content = System.Net.WebUtility.HtmlEncode(content);
         }
         _builder.Append($"<p class=\"{className}\">{content}</p>");
+        return this;
+    }
+
+    public HtmlBuilder Paragraph(string content, Color color)
+    {
+        _builder.Append($"<p style=\"color:{color.ToString().ToLowerInvariant()}\">{System.Net.WebUtility.HtmlEncode(content)}</p>");
+        return this;
+    }
+
+    public HtmlBuilder Span(string content, Color color)
+    {
+        _builder.Append($"<span style=\"color:{color.ToString().ToLowerInvariant()}\">{System.Net.WebUtility.HtmlEncode(content)}</span>");
         return this;
     }
 

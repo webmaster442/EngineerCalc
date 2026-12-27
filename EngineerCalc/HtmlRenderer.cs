@@ -98,4 +98,44 @@ internal sealed class HtmlRenderer : IRenderer
 
         await TransmitAsync(html);
     }
+
+    public async Task BeginCommandAsync(string command)
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .BeginDetails("lastResult", command, true)
+            .ToString();
+
+        await TransmitAsync(html);
+    }
+
+    public async Task EndCommandAsync()
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .EndDetails()
+            .ToString();
+
+        await TransmitAsync(html);
+    }
+
+    public async Task WriteLineAsync(string message, Color c = Color.Black)
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .Paragraph(message, c)
+            .ToString();
+
+        await TransmitAsync(html);
+    }
+
+    public async Task WriteAsync(string message, Color c = Color.Black)
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .Span(message, c)
+            .ToString();
+
+        await TransmitAsync(html);
+    }
 }

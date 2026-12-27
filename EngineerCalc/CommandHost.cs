@@ -14,7 +14,11 @@ internal sealed class CommandHost : ICommandHost
         _memoryCache = memoryCache;
         Renderer = new HtmlRenderer(context.Response);
         Session = GetSession();
+        Version = GetVersion();
     }
+
+    private static Version GetVersion()
+        => typeof(CommandHost).Assembly.GetName().Version ?? new Version();
 
     private static string CalculateSessionId(HttpContext context)
     {
@@ -44,6 +48,8 @@ internal sealed class CommandHost : ICommandHost
     public IRenderer Renderer { get; }
 
     public string SessionId { get; }
+
+    public Version Version { get; }
 
     public void UpdateSession()
         => _memoryCache.Set(SessionId, Session, TimeSpan.FromHours(1));
