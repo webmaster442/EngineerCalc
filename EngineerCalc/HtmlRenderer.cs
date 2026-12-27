@@ -31,6 +31,18 @@ internal sealed class HtmlRenderer : IRenderer
         return $"<div class=\"cmd\" data-cmd=\"{cmd}\"/>";
     }
 
+    private static string RenderLatexToSvg(string latex)
+    {
+        var painter = new MathPainter
+        {
+            LaTeX = latex,
+        };
+        Page page = painter.DrawToPage();
+        XmlDocument svg = page.SaveAsSVG();
+
+        return svg.OuterXml;
+    }
+
     public async Task ClearAsync()
     {
         await TransmitAsync(Command("clear"));
@@ -59,19 +71,22 @@ internal sealed class HtmlRenderer : IRenderer
         await TransmitAsync(html);
     }
 
+    public Task RenderLatexAsync(string latex)
+    {
+        string html = _htmlBuilder
+            .Clear()
+            .Paragraph("expression", RenderLatexToSvg(latex), encode: false)
+            .ToString();
+
+        return TransmitAsync(html); 
+    }
+
     public async Task ResultAsync(string latex, DynamicEvaluator.TypeSystem.Result calculation)
     {
-        var painter = new MathPainter
-        {
-            LaTeX = latex,
-        };
-        Page page = painter.DrawToPage();
-        XmlDocument svg = page.SaveAsSVG();
-
         string html = _htmlBuilder
             .Clear()
             .Details("lastResult",
-                    summary => summary.Paragraph("expression", svg.OuterXml, encode: false),
+                    summary => summary.Paragraph("expression", RenderLatexToSvg(latex), encode: false),
                      content => content.Paragraph("result", calculation.ToString()),
                      true)
             .ToString();
@@ -81,17 +96,10 @@ internal sealed class HtmlRenderer : IRenderer
 
     public async Task ResultAsync(string latex, string errorMessage)
     {
-        var painter = new MathPainter
-        {
-            LaTeX = latex,
-        };
-        Page page = painter.DrawToPage();
-        XmlDocument svg = page.SaveAsSVG();
-
         string html = _htmlBuilder
             .Clear()
             .Details("lastResult",
-                    summary => summary.Paragraph("expression", svg.OuterXml, encode: false),
+                    summary => summary.Paragraph("expression", RenderLatexToSvg(latex), encode: false),
                     content => content.Paragraph("error", errorMessage),
                     true)
             .ToString();

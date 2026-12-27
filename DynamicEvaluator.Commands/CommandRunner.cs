@@ -33,7 +33,7 @@ public sealed class CommandRunner
             : await command.ExecuteAsync(tokens.Skip(1), commandHost, cancellationToken);
     }
 
-    private static IReadOnlyList<string> Tokenize(string input)
+    internal static IReadOnlyList<string> Tokenize(string input)
     {
         List<string> tokens = new();
         System.Text.StringBuilder token = new();

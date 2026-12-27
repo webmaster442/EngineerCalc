@@ -2,16 +2,18 @@
 
 public closed class CommandBase<TSettings> : ICommand where TSettings : SettingsBase, new()
 {
-    private sealed class ArgumentParser : IArgumentParser
+    protected sealed class ArgumentParser : IArgumentParser
     {
         private readonly Dictionary<string, string> _options;
         private readonly HashSet<string> _switches;
+        private readonly List<string> _arguments;
 
         public ArgumentParser(IEnumerable<string> inputTokens)
         {
             ArgumentNullException.ThrowIfNull(inputTokens);
             _options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             _switches = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            _arguments = new List<string>();
 
             string? name = null;
             foreach (string token in inputTokens)
@@ -35,9 +37,16 @@ public closed class CommandBase<TSettings> : ICommand where TSettings : Settings
                 }
                 else
                 {
-                    throw new ArgumentException($"Unexpected argument value '{token}'.", nameof(inputTokens));
+                    _arguments.Add(token);
                 }
             }
+        }
+
+        public string? GetArgument(int index)
+        {
+            return index >= 0 && index < _arguments.Count
+                ? _arguments[index]
+                : null;
         }
 
         public IParsable<T> GetOption<T>(string name, T fallbackValue) where T : IParsable<T>

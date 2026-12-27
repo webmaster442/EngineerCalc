@@ -4,7 +4,7 @@ using DynamicEvaluator.Commands;
 
 namespace EngineerCalc;
 
-public class HtmlBuilder
+public sealed class HtmlBuilder
 {
     private readonly StringBuilder _builder;
 

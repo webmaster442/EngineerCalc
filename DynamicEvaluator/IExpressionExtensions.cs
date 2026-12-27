@@ -157,4 +157,18 @@ public static class IExpressionExtensions
         }
     }
 
+    public static IExpression SimplifyAdvanced(this IExpression expression)
+    {
+        if (expression.TrySimplfyAsLogicExpression(out IExpression? simplified))
+        {
+            return simplified;
+        }
+        IExpression iterated = expression;
+        for (int i=0; i<3; i++)
+        {
+            iterated = iterated.Simplify();
+        }
+        return iterated;
+    }
+
 }

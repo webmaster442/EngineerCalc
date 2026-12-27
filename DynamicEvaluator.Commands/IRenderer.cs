@@ -12,4 +12,5 @@ public interface IRenderer
     Task WriteLineAsync(string message, Color c = Color.Black);
     Task WriteAsync(string message, Color c = Color.Black);
     Task WriteTableAsync(Table table);
+    Task RenderLatexAsync(string latex);
 }

@@ -20,6 +20,11 @@ public class UT_CommandArgumentParser
         return (IArgumentParser)Activator.CreateInstance(parserType, [tokens])!;
     }
 
+    private static IArgumentParser CreateParser(string input)
+    {
+        return CreateParser(CommandRunner.Tokenize(input));
+    }
+
     [Test]
     public void EnsureThat_SeparatesOptionsAndSwitchesInOnePass()
     {
@@ -69,10 +74,12 @@ public class UT_CommandArgumentParser
         Assert.That(parser.GetOption("--value", "fallback"), Is.Empty);
     }
 
-    [Test]
-    public void EnsureThat_RejectsValuesWithoutAnOption()
+    [TestCase("--foo bar baz", "baz")]
+    [TestCase("baz --foo", "baz")]
+    public void EnsureThat_Arguments_AreCorrectlyFiltered(string input, string expectedArgument)
     {
-        TargetInvocationException? exception = Assert.Throws<TargetInvocationException>(() => CreateParser(["orphan"]));
-        Assert.That(exception!.InnerException, Is.TypeOf<ArgumentException>());
+        IArgumentParser parser = CreateParser(input);
+
+        Assert.That(parser.GetArgument(0), Is.EqualTo(expectedArgument));
     }
 }

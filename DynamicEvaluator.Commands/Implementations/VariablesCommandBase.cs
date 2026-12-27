@@ -1,18 +1,18 @@
 ﻿namespace DynamicEvaluator.Commands.Implementations;
 
-internal abstract class VariablesCommandBase : CommandBase<VariablesCommandBase.Arguments>
+internal abstract class VariablesCommandBase : CommandBase<VariablesCommandBase.Settings>
 {
-    internal sealed class Arguments : SettingsBase
+    internal sealed class Settings : SettingsBase
     {
         public string Filter { get; set; } = string.Empty;
     
         public override void Parse(IArgumentParser argumentParser)
         {
-            Filter = argumentParser.GetOption("--filter", string.Empty);
+            Filter = argumentParser.GetOption("--name", string.Empty);
         }
     }
 
-    protected override async Task<CommandResult> ExecuteInternalAsync(Arguments settings, ICommandHost host, CancellationToken cancellationToken)
+    protected override async Task<CommandResult> ExecuteInternalAsync(Settings settings, ICommandHost host, CancellationToken cancellationToken)
     {
         Table table = new Table
         {
