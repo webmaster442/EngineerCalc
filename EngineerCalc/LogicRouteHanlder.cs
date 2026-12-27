@@ -1,6 +1,7 @@
 ﻿using DynamicEvaluator;
 using DynamicEvaluator.Commands;
 
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace EngineerCalc;
@@ -9,6 +10,7 @@ internal sealed class LogicRouteHanlder : RouteHandler
 {
     private readonly CommandRunner _runner;
     private readonly ExpressionFactory _expressionFactory;
+    private readonly FunctionsPage _functionsPage;
     private readonly IMemoryCache _memoryCache;
     private readonly ILogger<LogicRouteHanlder> _logger;
 
@@ -21,12 +23,15 @@ internal sealed class LogicRouteHanlder : RouteHandler
         _expressionFactory = expressionFactory;
         _memoryCache = memoryCache;
         _logger = loggerFactory.CreateLogger<LogicRouteHanlder>();
+        _functionsPage = new FunctionsPage();
     }
 
     public override void Map(WebApplication webApplication)
     {
         webApplication.MapPost("/execute", async (HttpContext context) => await Execute(context));
         webApplication.MapGet("/prompt", async (HttpContext context) => await Prompt(context));
+        webApplication.MapGet("/functions", async (HttpContext context) => await _functionsPage.RenderIndexPage(context));
+        webApplication.MapGet("/functions/{functionName}", async (HttpContext context) => await _functionsPage.RenderFunctionPage(context));
     }
 
     private async Task Prompt(HttpContext context)
