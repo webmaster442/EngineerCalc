@@ -5,6 +5,8 @@ class Frontend {
     _inputField;
     _submitButton;
     _sanitizer;
+    _history = [];
+    _historyIndex = 0;
     constructor(outputName, promptName, inputName, submitButtonName) {
         const foundOutput = document.getElementById(outputName);
         const foundPrompt = document.getElementById(promptName);
@@ -84,6 +86,15 @@ class Frontend {
             result.open = index === results.length - 1;
         });
     }
+    HandleCommands(commands) {
+        if (commands.indexOf("clear") !== -1) {
+            this._outputContainer.innerHTML = "";
+        }
+        else if (commands.indexOf("clearHistory") !== -1) {
+            this._history = [];
+            this._historyIndex = 0;
+        }
+    }
     async makeRequest() {
         const sanitized = document.createElement("div");
         if (!("setHTML" in sanitized) || typeof sanitized.setHTML !== "function") {
@@ -100,15 +111,28 @@ class Frontend {
         let responseText = await response.text();
         sanitized.setHTML(responseText, { sanitizer: this._sanitizer });
         const commands = Array.from(sanitized.querySelectorAll("div.cmd[data-cmd]"), (element) => element.getAttribute("data-cmd")).filter((command) => command !== null);
-        if (commands.indexOf("clear") !== -1) {
-            this._outputContainer.innerHTML = "";
-        }
+        this.HandleCommands(commands);
         this._outputContainer.append(...sanitized.childNodes);
         this.toggleLastResults();
+        this.AddToHistory(this._inputField.value);
         this._inputField.value = "";
         this.updatePrompt();
         this._inputField.focus();
         this._outputContainer.scrollTop = this._outputContainer.scrollHeight;
+    }
+    AddToHistory(command) {
+        this._history.push(command);
+        this._historyIndex = this._history.length;
+    }
+    NextHistory() {
+        let index = this._historyIndex + 1;
+        index = index <= this._history.length - 1 ? index : 0;
+        this._inputField.value = this._history[index];
+    }
+    PreviousHistory() {
+        let index = this._historyIndex - 1;
+        index = index >= 0 ? index : this._history.length - 1;
+        this._inputField.value = this._history[index];
     }
     initialize() {
         this._submitButton.addEventListener("click", () => {
@@ -122,6 +146,12 @@ class Frontend {
                 this.makeRequest().catch((error) => {
                     alert(`Error during request: ${error}`);
                 });
+            }
+            else if (event.key === "ArrowDown" && event.ctrlKey && !event.isComposing) {
+                this.NextHistory();
+            }
+            else if (event.key === "ArrowUp" && event.ctrlKey && !event.isComposing) {
+                this.PreviousHistory();
             }
         });
         this.updatePrompt();

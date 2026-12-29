@@ -30,5 +30,6 @@ public static class ServiceCollectionExtensions
         AddCommand<UnsetCommand>(services, infoProvider, ".unset");
         AddCommand<VariablesCommand>(services, infoProvider, ".variables");
         AddCommand<VersionCommand>(services, infoProvider, ".version");
+        AddCommand<ClearHistoryCommand>(services, infoProvider, ".clearhistory");
     }
 }

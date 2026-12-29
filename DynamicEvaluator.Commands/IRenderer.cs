@@ -2,7 +2,7 @@
 
 public interface IRenderer
 {
-    Task ClearAsync();
+    Task RenderFrondendCommand(FrontendCommand frontendCommand);
     Task ResultAsync(string latex, DynamicEvaluator.TypeSystem.Result calculation);
     Task ResultAsync(string latex, string errorMessage);
     Task ErrorAsync(string message);

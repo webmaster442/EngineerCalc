@@ -26,11 +26,6 @@ internal sealed class HtmlRenderer : IRenderer
         await _response.Body.FlushAsync();
     }
 
-    private static string Command(string cmd)
-    {
-        return $"<div class=\"cmd\" data-cmd=\"{cmd}\"/>";
-    }
-
     private static string RenderLatexToSvg(string latex)
     {
         var painter = new MathPainter
@@ -41,11 +36,6 @@ internal sealed class HtmlRenderer : IRenderer
         XmlDocument svg = page.SaveAsSVG();
 
         return svg.OuterXml;
-    }
-
-    public async Task ClearAsync()
-    {
-        await TransmitAsync(Command("clear"));
     }
 
     public async Task ErrorAsync(string message)
@@ -163,5 +153,18 @@ internal sealed class HtmlRenderer : IRenderer
             .ToString();
 
         await TransmitAsync(html);
+    }
+
+    public async Task RenderFrondendCommand(FrontendCommand frontendCommand)
+    {
+        static string Map(FrontendCommand command) => command switch
+        {
+            FrontendCommand.ClearScreen => "clear",
+            FrontendCommand.ClearHistory => "clearHistory",
+            _ => throw new ArgumentOutOfRangeException(nameof(command), command, null)
+        };
+
+        string cmd = Map(frontendCommand);
+        await TransmitAsync($"<div class=\"cmd\" data-cmd=\"{cmd}\"/>");
     }
 }
