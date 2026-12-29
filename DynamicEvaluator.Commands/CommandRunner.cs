@@ -1,15 +1,22 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using System.Reflection.Emit;
+
+using Microsoft.Extensions.DependencyInjection;
 
 namespace DynamicEvaluator.Commands;
 
 public sealed class CommandRunner
 {
     private readonly IServiceProvider _commandRegistrations;
+    private readonly ICommandInfoProvider _commandInfoProvider;
 
     public CommandRunner(IServiceProvider commandRegistrations)
     {
         _commandRegistrations = commandRegistrations;
+        _commandInfoProvider = commandRegistrations.GetRequiredService<ICommandInfoProvider>();
     }
+
+    public IEnumerable<(string, CommandInfo)> GetCommandInfos()
+        => _commandInfoProvider.GetCommandInfos(_commandRegistrations);
 
     public async Task<CommandResult> ExecuteAsync(string input, ICommandHost commandHost, CancellationToken cancellationToken)
     {

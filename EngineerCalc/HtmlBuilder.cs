@@ -151,6 +151,12 @@ public sealed class HtmlBuilder
         return this;
     }
 
+    public HtmlBuilder H2(string content)
+    {
+        _builder.Append($"<h2>{WebUtility.HtmlEncode(content)}</h2>");
+        return this;
+    }
+
     public HtmlBuilder Raw(string rawHtml)
     {
         _builder.Append(rawHtml);

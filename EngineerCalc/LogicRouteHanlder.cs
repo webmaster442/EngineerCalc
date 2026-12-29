@@ -11,7 +11,7 @@ internal sealed class LogicRouteHanlder : RouteHandler
 {
     private readonly CommandRunner _runner;
     private readonly ExpressionFactory _expressionFactory;
-    private readonly FunctionsPage _functionsPage;
+    private readonly HelpPages _helpPages;
     private readonly IMemoryCache _memoryCache;
     private readonly ILogger<LogicRouteHanlder> _logger;
 
@@ -24,15 +24,17 @@ internal sealed class LogicRouteHanlder : RouteHandler
         _expressionFactory = expressionFactory;
         _memoryCache = memoryCache;
         _logger = loggerFactory.CreateLogger<LogicRouteHanlder>();
-        _functionsPage = new FunctionsPage(loggerFactory.CreateLogger<FunctionsPage>());
+        _helpPages = new HelpPages(loggerFactory.CreateLogger<HelpPages>(), runner.GetCommandInfos());
     }
 
     public override void Map(WebApplication webApplication)
     {
         webApplication.MapPost("/execute", Execute);
         webApplication.MapGet("/prompt", Prompt);
-        webApplication.MapGet("/functions", _functionsPage.RenderIndexPage);
-        webApplication.MapGet("/functions/{functionName}", _functionsPage.RenderFunctionPage);
+        webApplication.MapGet("/commands", _helpPages.RenderCommandsIndexPage);
+        webApplication.MapGet("/commands/{commandName}", _helpPages.RenderCommandsPage);
+        webApplication.MapGet("/functions", _helpPages.RenderFunctionsIndexPage);
+        webApplication.MapGet("/functions/{functionName}", _helpPages.RenderFunctionPage);
     }
 
     private async Task Prompt(HttpContext context)
