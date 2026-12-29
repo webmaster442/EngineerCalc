@@ -134,13 +134,14 @@ public sealed class HtmlBuilder
                 <title>{{WebUtility.HtmlEncode(title)}}</title>
             </head>
             <body>
+            <main class="container">
             """);
         return this;
     }
 
     public HtmlBuilder EndPage()
     {
-        _builder.Append("</body></html>");
+        _builder.Append("</main></body></html>");
         return this;
     }
 

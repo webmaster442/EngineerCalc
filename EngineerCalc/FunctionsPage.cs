@@ -13,12 +13,12 @@ internal sealed class FunctionsPage
             => $"<p>{HttpUtility.HtmlEncode(description)}</p>";
 
         public string FormatExample(string example)
-            => $"<pre>{HttpUtility.HtmlEncode(example)}</pre>";
+            => $"<code>{HttpUtility.HtmlEncode(example)}</code>";
 
         public string FormatName(string name)
             => $"<h2>{HttpUtility.HtmlEncode(name)}</h2><hr>";
         public string FormatSectionTitle(string title)
-            => $"<h3>{HttpUtility.HtmlEncode(title)}</h1><hr>";
+            => $"<h3>{HttpUtility.HtmlEncode(title)}</h3><hr>";
 
         public string FormatSummary(string summary)
             => $"<p>{HttpUtility.HtmlEncode(summary)}</p>";
@@ -29,15 +29,18 @@ internal sealed class FunctionsPage
 
     private readonly DocumentationProvider _documentation;
     private readonly DocumentationRenderer _renderer;
+    private readonly ILogger _logger;
 
-    public FunctionsPage()
+    public FunctionsPage(ILogger logger)
     {
         _documentation = new DocumentationProvider();
         _renderer = new(new Fomatter(), _documentation);
+        _logger = logger;
     }
 
     public async Task RenderIndexPage(HttpContext context)
     {
+        _logger.LogInformation("Rendering functions index page");
         var tableRows = _documentation.OrderBy(x => x.Name).Select(x => new string[]
         {
             $"<a href=\"/functions/{WebUtility.UrlEncode(x.Name)}\" target=\"_blank\">{WebUtility.HtmlEncode(x.Name)}</a>",
@@ -59,7 +62,6 @@ internal sealed class FunctionsPage
              .EndTable()
              .EndPage();
 
-
         context.Response.ContentType = "text/html; charset=utf-8";
 
         await context.Response.WriteAsync(html.ToString(), context.RequestAborted);
@@ -68,9 +70,10 @@ internal sealed class FunctionsPage
 
     public async Task RenderFunctionPage(HttpContext context)
     {
-        HtmlBuilder html = new(2048);
-
         string functionName = context.Request.RouteValues["functionName"]?.ToString() ?? string.Empty;
+
+        _logger.LogInformation("Rendering function page: {FunctionName}", functionName);
+        HtmlBuilder html = new(2048);
 
         html
             .BeginPage(functionName)

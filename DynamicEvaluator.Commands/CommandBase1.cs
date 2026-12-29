@@ -73,6 +73,8 @@ public closed class CommandBase<TSettings> : ICommand where TSettings : Settings
         }
     }
 
+    public abstract CommandInfo CommandInfo { get; }
+
     public async Task<CommandResult> ExecuteAsync(IEnumerable<string> inputTokens, ICommandHost host, CancellationToken cancellationToken)
     {
         TSettings settings = new TSettings();

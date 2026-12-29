@@ -1,7 +1,8 @@
-﻿using DynamicEvaluator;
+﻿using System.Linq.Expressions;
+
+using DynamicEvaluator;
 using DynamicEvaluator.Commands;
 
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace EngineerCalc;
@@ -23,15 +24,15 @@ internal sealed class LogicRouteHanlder : RouteHandler
         _expressionFactory = expressionFactory;
         _memoryCache = memoryCache;
         _logger = loggerFactory.CreateLogger<LogicRouteHanlder>();
-        _functionsPage = new FunctionsPage();
+        _functionsPage = new FunctionsPage(loggerFactory.CreateLogger<FunctionsPage>());
     }
 
     public override void Map(WebApplication webApplication)
     {
-        webApplication.MapPost("/execute", async (HttpContext context) => await Execute(context));
-        webApplication.MapGet("/prompt", async (HttpContext context) => await Prompt(context));
-        webApplication.MapGet("/functions", async (HttpContext context) => await _functionsPage.RenderIndexPage(context));
-        webApplication.MapGet("/functions/{functionName}", async (HttpContext context) => await _functionsPage.RenderFunctionPage(context));
+        webApplication.MapPost("/execute", Execute);
+        webApplication.MapGet("/prompt", Prompt);
+        webApplication.MapGet("/functions", _functionsPage.RenderIndexPage);
+        webApplication.MapGet("/functions/{functionName}", _functionsPage.RenderFunctionPage);
     }
 
     private async Task Prompt(HttpContext context)
@@ -97,7 +98,7 @@ internal sealed class LogicRouteHanlder : RouteHandler
             }
             catch (Exception ex)
             {
-                await host.Renderer.ErrorAsync($"An unexpected error occurred: {ex.Message}");
+                await host.Renderer.ErrorAsync(input, $"An unexpected error occurred: {ex.Message}");
                 _logger.LogError(ex, "An unexpected error occurred while executing the command or evaluating the expression.");
             }
         }

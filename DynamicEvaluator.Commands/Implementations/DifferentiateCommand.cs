@@ -23,6 +23,31 @@ internal sealed class DifferentiateCommand : ExpressionCommandBase<Differentiate
         }
     }
 
+    public override CommandInfo CommandInfo { get; }
+
+    public DifferentiateCommand()
+    {
+        CommandInfo = new CommandInfo
+        {
+            Description = "Differentiates the given expression with respect to the specified variable",
+            Arguments = new ArgumentInfo[]
+            {
+                new ArgumentInfo
+                {
+                    Name = "<expression>",
+                    Description = "The expression to differentiate",
+                    IsOptional = false
+                },
+                new ArgumentInfo
+                {
+                    Name = "<variable>",
+                    Description = "The variable to differentiate by",
+                    IsOptional = false
+                }
+            }
+        };
+    }
+
 
     protected override async Task ProcessExpressionAsync(IExpression expression, Settings settings, ICommandHost host, CancellationToken cancellationToken)
     {
